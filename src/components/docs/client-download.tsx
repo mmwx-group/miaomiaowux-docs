@@ -23,10 +23,20 @@ import {
 // Android / Windows / Linux 的条目由 meowC 仓库的 CI（scripts/publish_cdn.py）写；
 // OpenWrt 版的条目由 meowx-openwrt 仓库的发布工作流写（没有安装包列表，给的是软件源与一键安装命令）；
 // 飞牛 NAS 版（fnos）的条目由 meowx-fnos 仓库的发布工作流写（x86_64 / arm64 两个 fpk）。
+// Rust 内核版（android-rust / windows-rust / linux-rust，另一个应用，仓库 mmwx-group/meowX-android）的条目由那个仓库的
+// scripts/publish_cdn.py 写；<ClientDownload rust /> 只显示这三张卡。
 
 const MANIFEST_URL = "https://dl.miaomiaowux.com/meowx/latest.json";
 
-type Platform = "macos" | "android" | "windows" | "linux" | "fnos";
+type Platform =
+  | "macos"
+  | "android"
+  | "windows"
+  | "linux"
+  | "fnos"
+  | "android-rust"
+  | "windows-rust"
+  | "linux-rust";
 type FileKind =
   | "dmg"
   | "zip"
@@ -80,6 +90,9 @@ const STRINGS = {
       windows: "Windows",
       linux: "Linux",
       fnos: "飞牛 NAS",
+      "android-rust": "Android · Rust 内核",
+      "windows-rust": "Windows · Rust 内核",
+      "linux-rust": "Linux · Rust 内核",
     },
     requirement: {
       macos: "macOS 14 及以上 · Apple Silicon",
@@ -87,6 +100,9 @@ const STRINGS = {
       windows: "Windows 10 及以上 · x64",
       linux: "Ubuntu 22.04 / Debian 12 及以上 · x64 / arm64",
       fnos: "飞牛 fnOS（带 Docker）· x86_64 / arm64 · 应用中心「手动安装」",
+      "android-rust": "Android 9 及以上 · arm64",
+      "windows-rust": "Windows 10 及以上 · x64",
+      "linux-rust": "Ubuntu 22.04 / Debian 12 及以上 · x64 / arm64",
     },
     kind: {
       dmg: "DMG 安装镜像",
@@ -133,6 +149,9 @@ const STRINGS = {
       windows: "Windows",
       linux: "Linux",
       fnos: "fnOS NAS",
+      "android-rust": "Android · Rust core",
+      "windows-rust": "Windows · Rust core",
+      "linux-rust": "Linux · Rust core",
     },
     requirement: {
       macos: "macOS 14 or later · Apple Silicon",
@@ -140,6 +159,9 @@ const STRINGS = {
       windows: "Windows 10 or later · x64",
       linux: "Ubuntu 22.04 / Debian 12 or later · x64 / arm64",
       fnos: "fnOS with Docker · x86_64 / arm64 · App Center “Manual install”",
+      "android-rust": "Android 9 or later · arm64",
+      "windows-rust": "Windows 10 or later · x64",
+      "linux-rust": "Ubuntu 22.04 / Debian 12 or later · x64 / arm64",
     },
     kind: {
       dmg: "DMG disk image",
@@ -188,6 +210,11 @@ const PLATFORMS: { id: Platform; Icon: typeof Laptop }[] = [
   { id: "windows", Icon: Monitor },
   { id: "linux", Icon: Terminal },
   { id: "fnos", Icon: HardDrive },
+];
+const RUST_PLATFORMS: { id: Platform; Icon: typeof Laptop }[] = [
+  { id: "android-rust", Icon: Smartphone },
+  { id: "windows-rust", Icon: Monitor },
+  { id: "linux-rust", Icon: Terminal },
 ];
 
 function formatSize(bytes: number) {
@@ -288,7 +315,13 @@ function OpenWrtCard({
   );
 }
 
-export function ClientDownload({ lang = "zh" }: { lang?: "zh" | "en" }) {
+export function ClientDownload({
+  lang = "zh",
+  rust = false,
+}: {
+  lang?: "zh" | "en";
+  rust?: boolean;
+}) {
   const t = STRINGS[lang];
   const [manifest, setManifest] = useState<Manifest | null>(null);
   const [failed, setFailed] = useState(false);
@@ -325,7 +358,7 @@ export function ClientDownload({ lang = "zh" }: { lang?: "zh" | "en" }) {
         </div>
       )}
       <div className="grid gap-4 md:grid-cols-2">
-        {PLATFORMS.map(({ id, Icon }) => {
+        {(rust ? RUST_PLATFORMS : PLATFORMS).map(({ id, Icon }) => {
           const p = manifest?.platforms?.[id];
           return (
             <Card key={id} className="gap-3 py-4">
@@ -411,31 +444,37 @@ export function ClientDownload({ lang = "zh" }: { lang?: "zh" | "en" }) {
             </Card>
           );
         })}
-        <OpenWrtCard
-          lang={lang}
-          entry={manifest?.platforms?.openwrt}
-          loaded={manifest !== null}
-        />
+        {!rust && (
+          <OpenWrtCard
+            lang={lang}
+            entry={manifest?.platforms?.openwrt}
+            loaded={manifest !== null}
+          />
+        )}
         {/* iOS：TestFlight 内测，不走 latest.json；报名入口在许可证服务器 */}
-        <Card className="gap-3 py-4">
-          <CardContent className="flex flex-col gap-3 px-4">
-            <div className="flex items-center gap-2">
-              <Apple className="size-5" />
-              <span className="text-base font-semibold">iOS</span>
-              <Badge variant="outline" className="ml-auto">
-                {t.ios.badge}
-              </Badge>
-            </div>
-            <p className="text-xs text-muted-foreground">{t.ios.requirement}</p>
-            <p className="text-sm">{t.ios.text}</p>
-            <Button asChild variant="outline">
-              <a href={BETA_SIGNUP_URL} target="_blank" rel="noreferrer">
-                <ExternalLink className="size-4" />
-                <span>{t.ios.button}</span>
-              </a>
-            </Button>
-          </CardContent>
-        </Card>
+        {!rust && (
+          <Card className="gap-3 py-4">
+            <CardContent className="flex flex-col gap-3 px-4">
+              <div className="flex items-center gap-2">
+                <Apple className="size-5" />
+                <span className="text-base font-semibold">iOS</span>
+                <Badge variant="outline" className="ml-auto">
+                  {t.ios.badge}
+                </Badge>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {t.ios.requirement}
+              </p>
+              <p className="text-sm">{t.ios.text}</p>
+              <Button asChild variant="outline">
+                <a href={BETA_SIGNUP_URL} target="_blank" rel="noreferrer">
+                  <ExternalLink className="size-4" />
+                  <span>{t.ios.button}</span>
+                </a>
+              </Button>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );

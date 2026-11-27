@@ -1,6 +1,6 @@
 ---
 title: "Client Downloads"
-description: "Download and install MeowX, the officially recommended client, for macOS, Android, Windows, Linux, OpenWrt, fnOS NAS and other NAS with Docker"
+description: "Download and install MeowX, the officially recommended client, for macOS, Android, Windows, Linux, OpenWrt, fnOS NAS and other NAS with Docker, plus the Rust core build for Android, Windows and Linux"
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 3
@@ -12,6 +12,16 @@ import { Tabs, TabItem } from "@astrojs/starlight/components";
 MeowX is a standalone proxy client and the officially recommended client for MiaoMiaoWu X. Sign in with your panel account or paste a subscription link to get started; it supports real-time subscription sync, return-route medals and streaming unlock badges from the panel. The version information below is fetched from the latest release, and all downloads are served from `dl.miaomiaowux.com`.
 
 <ClientDownload lang="en" client:load />
+
+## Rust core build
+
+Android, Windows and Linux also have a **Rust core build**: it runs MeowX's own proxy core written in Rust instead of mihomo, which the regular build above uses. You sign in to the panel or import subscriptions the same way as in the regular build. It is a separate app with its own package name, data folder and update channel, so **it can be installed alongside the regular build without affecting it**. Settings and subscriptions are not shared between the two, and in-app updates only move to newer Rust core builds.
+
+<ClientDownload lang="en" rust client:load />
+
+- **Android**: arm64 phones running Android 9 or later. Once installed you will see two MeowX icons, one for each app; the first connection asks for VPN permission as usual.
+- **Windows**: installs as “MeowX Rust” (`MeowXRust.exe`). The installer is not code-signed either: if SmartScreen warns you, click “More info → Run anyway”. The portable build runs after unzipping and keeps its data in a `data` folder next to the program.
+- **Linux**: the DEB package is named `meowx-rust`. Install it with `sudo apt install ./MeowX-Rust-*-linux-amd64.deb` (use the arm64 file name on arm64), then open it from the application menu or run `meowx-rust`; uninstall with `sudo apt remove meowx-rust`. The AppImage needs no installation: `chmod +x` it and run it.
 
 ## Screenshots
 
