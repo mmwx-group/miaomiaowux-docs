@@ -157,6 +157,7 @@ export default defineConfig({
             "forward",
             "reverse-tunnel",
             "meownest",
+            "meownest-servers",
             "system-settings",
           ],
         },

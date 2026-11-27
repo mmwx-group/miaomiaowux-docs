@@ -20,6 +20,8 @@ It uses the Tailscale protocol: the panel runs Headscale (an open-source Tailsca
 - Requires a panel release **after v0.6.2-beta.8**, and an agent release **after v1.3.0** on the relay server. Supported by the MeowX client from iOS / macOS 0.8.0 and Android / Windows / Linux 0.5.0, by the OpenWrt plugin from 0.3.0, and by the fnOS NAS edition.
 :::
 
+
+Servers can join MeowNest too, so MeowX reaches the nodes on them through MeowNest. See [Servers on MeowNest](/docs/en/meownest-servers).
 ## Parts
 
 | Role | What it does |

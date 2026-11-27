@@ -20,6 +20,8 @@ tableOfContents:
 - 需要主控 **v0.6.2-beta.8 之后**发布的版本,中继服务器的 agent 也要 **v1.3.0 之后**发布的版本。客户端 MeowX iOS / macOS 0.8.0、Android / Windows / Linux 0.5.0 起支持,OpenWrt 插件 0.3.0 起支持,飞牛 NAS 版已可使用。
 :::
 
+服务器也可以加入喵窝,让 MeowX 经喵窝连服务器上的节点,见[服务器接入喵窝](/docs/meownest-servers)。
+
 ## 组成
 
 | 角色 | 说明 |
