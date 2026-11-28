@@ -119,10 +119,10 @@ const STRINGS = {
       string
     >,
     ios: {
-      badge: "TestFlight 内测",
+      badge: "TestFlight 公测",
       requirement: "iOS 17 及以上 · iPhone / iPad",
-      text: "iOS 版通过 TestFlight 内测分发：登录许可证服务器，在「内测报名」登记 Apple ID 邮箱，收到邀请后在 TestFlight 里安装。",
-      button: "去内测报名",
+      text: "iOS 版通过 TestFlight 公测分发：先在 App Store 装好 TestFlight，再在 iPhone / iPad 上打开公测链接，点「接受」后安装。",
+      button: "加入公测",
     },
     openwrt: {
       requirement: "OpenWrt 24.10 及以上 · firewall4",
@@ -179,10 +179,10 @@ const STRINGS = {
       amd64: "x64",
     } as Record<string, string>,
     ios: {
-      badge: "TestFlight beta",
+      badge: "TestFlight public beta",
       requirement: "iOS 17 or later · iPhone / iPad",
-      text: "The iOS build is distributed through TestFlight. Sign in to the license server, register your Apple ID email under “Beta signup”, then install from TestFlight once the invitation arrives.",
-      button: "Beta signup",
+      text: "The iOS build is distributed through a TestFlight public beta. Install TestFlight from the App Store, then open the public link on your iPhone or iPad, tap “Accept” and install.",
+      button: "Join the beta",
     },
     openwrt: {
       requirement: "OpenWrt 24.10 or later · firewall4",
@@ -197,7 +197,7 @@ const STRINGS = {
   },
 } as const;
 
-const BETA_SIGNUP_URL = "https://license.miaomiaowux.com/beta";
+const TESTFLIGHT_URL = "https://testflight.apple.com/join/1dt3c2vU";
 const OPENWRT_REPO_URL = "https://github.com/mmwx-group/meowx-openwrt";
 // 有源码仓库的平台在卡片底部给源码链接（同 OpenWrt 卡）
 const SOURCE_URL: Partial<Record<Platform, string>> = {
@@ -451,7 +451,7 @@ export function ClientDownload({
             loaded={manifest !== null}
           />
         )}
-        {/* iOS：TestFlight 内测，不走 latest.json；报名入口在许可证服务器 */}
+        {/* iOS：TestFlight 公测，不走 latest.json */}
         {!rust && (
           <Card className="gap-3 py-4">
             <CardContent className="flex flex-col gap-3 px-4">
@@ -467,7 +467,7 @@ export function ClientDownload({
               </p>
               <p className="text-sm">{t.ios.text}</p>
               <Button asChild variant="outline">
-                <a href={BETA_SIGNUP_URL} target="_blank" rel="noreferrer">
+                <a href={TESTFLIGHT_URL} target="_blank" rel="noreferrer">
                   <ExternalLink className="size-4" />
                   <span>{t.ios.button}</span>
                 </a>
