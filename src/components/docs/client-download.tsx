@@ -4,7 +4,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   Apple,
+  BookOpen,
   Check,
+  Container,
   Copy,
   Download,
   ExternalLink,
@@ -22,7 +24,8 @@ import {
 // latest.json（由 MeowX 仓库 scripts/publish-r2.sh 在发版时上传），发版不用改文档、不用重新部署。
 // Android / Windows / Linux 的条目由 meowC 仓库的 CI（scripts/publish_cdn.py）写；
 // OpenWrt 版的条目由 meowx-openwrt 仓库的发布工作流写（没有安装包列表，给的是软件源与一键安装命令）；
-// 飞牛 NAS 版（fnos）的条目由 meowx-fnos 仓库的发布工作流写（x86_64 / arm64 两个 fpk）。
+// 飞牛 NAS 版（fnos）的条目由 meowx-fnos 仓库的发布工作流写（x86_64 / arm64 两个 fpk）；
+// 群晖 / 威联通 / 绿联等 NAS 的 Docker 版（docker）也由它写：x86_64 / arm64 两个离线镜像 tar + image（ghcr.io 的镜像名）。
 // Rust 内核版（android-rust / windows-rust / linux-rust，另一个应用，仓库 mmwx-group/meowX-android）的条目由那个仓库的
 // scripts/publish_cdn.py 写；<ClientDownload rust /> 只显示这三张卡。
 
@@ -34,6 +37,7 @@ type Platform =
   | "windows"
   | "linux"
   | "fnos"
+  | "docker"
   | "android-rust"
   | "windows-rust"
   | "linux-rust";
@@ -45,7 +49,8 @@ type FileKind =
   | "portable"
   | "deb"
   | "appimage"
-  | "fpk";
+  | "fpk"
+  | "image-tar";
 
 interface ManifestFile {
   kind: FileKind;
@@ -60,6 +65,8 @@ interface ManifestPlatform {
   build?: string;
   releasedAt: string;
   files: ManifestFile[];
+  /** Docker 版：ghcr.io 上这个版本的镜像名 */
+  image?: string;
 }
 interface ManifestOpenWrt {
   version: string;
@@ -90,6 +97,7 @@ const STRINGS = {
       windows: "Windows",
       linux: "Linux",
       fnos: "飞牛 NAS",
+      docker: "群晖 / 威联通 / 绿联等 NAS（Docker）",
       "android-rust": "Android · Rust 内核",
       "windows-rust": "Windows · Rust 内核",
       "linux-rust": "Linux · Rust 内核",
@@ -100,6 +108,7 @@ const STRINGS = {
       windows: "Windows 10 及以上 · x64",
       linux: "Ubuntu 22.04 / Debian 12 及以上 · x64 / arm64",
       fnos: "飞牛 fnOS（带 Docker）· x86_64 / arm64 · 应用中心「手动安装」",
+      docker: "Docker + Compose · x86_64 / arm64 · 导入离线镜像或从 ghcr.io 拉取",
       "android-rust": "Android 9 及以上 · arm64",
       "windows-rust": "Windows 10 及以上 · x64",
       "linux-rust": "Ubuntu 22.04 / Debian 12 及以上 · x64 / arm64",
@@ -113,6 +122,7 @@ const STRINGS = {
       deb: "DEB 安装包",
       appimage: "AppImage",
       fpk: "FPK 安装包",
+      "image-tar": "离线镜像",
     },
     arch: { "arm64-v8a": "arm64", universal: "通用", amd64: "x64" } as Record<
       string,
@@ -134,6 +144,10 @@ const STRINGS = {
       source: "源码（GitHub）",
     },
     source: "源码（GitHub）",
+    docker: {
+      pull: "NAS 连得上 ghcr.io 时也可以直接拉取：",
+      guide: "安装与使用教程",
+    },
   },
   en: {
     loading: "Fetching the latest release…",
@@ -149,6 +163,7 @@ const STRINGS = {
       windows: "Windows",
       linux: "Linux",
       fnos: "fnOS NAS",
+      docker: "Synology / QNAP / UGREEN & other NAS (Docker)",
       "android-rust": "Android · Rust core",
       "windows-rust": "Windows · Rust core",
       "linux-rust": "Linux · Rust core",
@@ -159,6 +174,7 @@ const STRINGS = {
       windows: "Windows 10 or later · x64",
       linux: "Ubuntu 22.04 / Debian 12 or later · x64 / arm64",
       fnos: "fnOS with Docker · x86_64 / arm64 · App Center “Manual install”",
+      docker: "Docker + Compose · x86_64 / arm64 · import the offline image or pull from ghcr.io",
       "android-rust": "Android 9 or later · arm64",
       "windows-rust": "Windows 10 or later · x64",
       "linux-rust": "Ubuntu 22.04 / Debian 12 or later · x64 / arm64",
@@ -172,6 +188,7 @@ const STRINGS = {
       deb: "DEB package",
       appimage: "AppImage",
       fpk: "FPK package",
+      "image-tar": "Offline image",
     },
     arch: {
       "arm64-v8a": "arm64",
@@ -194,6 +211,10 @@ const STRINGS = {
       source: "Source (GitHub)",
     },
     source: "Source (GitHub)",
+    docker: {
+      pull: "Or pull it directly if the NAS can reach ghcr.io:",
+      guide: "Installation and usage guide",
+    },
   },
 } as const;
 
@@ -202,6 +223,11 @@ const OPENWRT_REPO_URL = "https://github.com/mmwx-group/meowx-openwrt";
 // 有源码仓库的平台在卡片底部给源码链接（同 OpenWrt 卡）
 const SOURCE_URL: Partial<Record<Platform, string>> = {
   fnos: "https://github.com/mmwx-group/meowx-fnos",
+  docker: "https://github.com/mmwx-group/meowx-fnos",
+};
+// 有单独教程页的平台：卡片里给入口
+const GUIDE_URL: Partial<Record<Platform, Record<"zh" | "en", string>>> = {
+  docker: { zh: "/docs/client-nas-docker", en: "/docs/en/client-nas-docker" },
 };
 
 const PLATFORMS: { id: Platform; Icon: typeof Laptop }[] = [
@@ -210,6 +236,7 @@ const PLATFORMS: { id: Platform; Icon: typeof Laptop }[] = [
   { id: "windows", Icon: Monitor },
   { id: "linux", Icon: Terminal },
   { id: "fnos", Icon: HardDrive },
+  { id: "docker", Icon: Container },
 ];
 const RUST_PLATFORMS: { id: Platform; Icon: typeof Laptop }[] = [
   { id: "android-rust", Icon: Smartphone },
@@ -232,6 +259,35 @@ function formatDate(iso: string, lang: "zh" | "en") {
     month: "short",
     day: "numeric",
   });
+}
+
+// 一行可复制的命令（OpenWrt 一键安装、Docker 拉镜像）
+function CopyCommand({ text, lang }: { text: string; lang: "zh" | "en" }) {
+  const t = STRINGS[lang];
+  const [copied, setCopied] = useState(false);
+  const copy = () => {
+    navigator.clipboard?.writeText(text).then(() => {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    });
+  };
+  return (
+    <div className="flex items-start gap-2 rounded-md border bg-muted/50 p-2">
+      <code className="flex-1 break-all font-mono text-xs">{text}</code>
+      <Button
+        size="sm"
+        variant="ghost"
+        className="h-7 shrink-0 px-2"
+        onClick={copy}
+        title={t.openwrt.copy}
+      >
+        {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+        <span className="text-xs">
+          {copied ? t.openwrt.copied : t.openwrt.copy}
+        </span>
+      </Button>
+    </div>
+  );
 }
 
 // OpenWrt：没有安装包可点，给一键安装命令（带复制按钮）与源码地址
@@ -430,7 +486,23 @@ export function ClientDownload({
                         ))}
                       </ul>
                     </details>
+                    {p.image && (
+                      <>
+                        <p className="text-xs text-muted-foreground">
+                          {t.docker.pull}
+                        </p>
+                        <CopyCommand text={`docker pull ${p.image}`} lang={lang} />
+                      </>
+                    )}
                   </>
+                )}
+                {GUIDE_URL[id] && (
+                  <Button asChild variant="outline">
+                    <a href={GUIDE_URL[id][lang]}>
+                      <BookOpen className="size-4" />
+                      <span>{t.docker.guide}</span>
+                    </a>
+                  </Button>
                 )}
                 {SOURCE_URL[id] && (
                   <Button asChild variant="outline">

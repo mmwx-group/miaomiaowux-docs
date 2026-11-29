@@ -99,11 +99,52 @@ Without access to ghcr.io, load the offline image first: `docker load -i meowx-d
 
 ## Getting started
 
-From here it works like the fnOS edition: on the "Subscriptions" page, sign in to your panel account (NAS boxes can't scan QR codes, so use "Copy login link" in the panel) or paste a subscription link, then start it on "Overview".
+Once the container is running, everything works exactly as in the fnOS edition.
 
-- **Proxy port**: devices on your LAN can set their HTTP / SOCKS5 proxy to `<NAS address>:7890`. The LAN and the NAS itself need no password; connections from the internet do (the account is under "Mixin").
-- **Transparent proxy**: on the "Transparent proxy" page, turn it on separately for the NAS itself, other containers and LAN devices (side router: set the device's gateway **and** DNS to the NAS address; IPv4 only). After turning it on or changing it there is a trial of a few minutes: click "Keep settings" once the network works. If you don't, it turns itself off and removes all of its rules.
-- **MeowNest**: after signing in with an admin account (or one MeowNest is enabled for), you can join the mesh and share the NAS's LAN, see [MeowNest](/docs/en/meownest#fnos-nas).
+### 1. Open the web UI
+
+On a computer on the same LAN, browse to `http://<NAS address>:7899`. The header shows the version and the platform (for example "Synology Docker edition"). A fresh installation has no subscription yet, so the core is stopped.
+
+### 2. Add a subscription
+
+1. **Optional: sign in to your panel account.** NAS boxes can't scan QR codes: in the panel, open "Personal menu → Scan to log in on phone", click "Copy login link", and paste it into the "Panel account" card on the "Subscriptions" page (the link works once, within 5 minutes). If the account has exactly one subscription, it is imported and started for you, and you can skip the next step.
+2. **Add a subscription.** Paste your subscription link into the subscription card on the "Overview" page. The "Subscriptions" page can also upload a configuration file and switch between several subscriptions. The first subscription you add is downloaded, checked, selected, and the core starts.
+3. **Check the status.** The header should say "Running". If not, the "Overview" page shows why; problems specific to the Docker edition are in the [FAQ](#faq) below.
+4. **Choose nodes and the outbound mode.** Pick nodes for each group on the "Nodes" page, and Rule / Global / Direct on the "Overview" page.
+
+### 3. Use it from your other devices
+
+There are two ways. Start with the proxy port: it changes nothing on your network.
+
+**Proxy port** (on by default): MeowX offers a mixed HTTP / SOCKS5 proxy on `<NAS address>:7890`; the "Proxy port" card on the "Overview" page has the address to copy. Devices on your LAN and the NAS itself need no password; only connections from the internet do (the account is under "Mixin").
+
+| Device | Where to set it |
+|---|---|
+| Windows | Settings → Network & internet → Proxy → Manual proxy setup: the NAS address, port `7890` |
+| macOS | System Settings → Network → your network → Details → Proxies: tick "Web proxy (HTTP)" and "Secure web proxy (HTTPS)", the NAS address, port `7890` |
+| iPhone / iPad | Settings → Wi-Fi → ⓘ next to your network → Configure Proxy → Manual: the NAS address, port `7890` |
+| Android | Wi-Fi → edit your network → Advanced options → Proxy → Manual: the NAS address, port `7890` |
+| Other containers / command-line programs | Environment variables `HTTP_PROXY` and `HTTPS_PROXY` set to `http://<NAS address>:7890` |
+
+Apps that ignore the system proxy setting are not covered; use the transparent proxy for them.
+
+**Transparent proxy** (off by default): no proxy settings in apps; traffic passing through the NAS is taken over directly. It can be turned on separately for the NAS itself, the other containers on the NAS, and LAN devices (side router).
+
+1. On the "Transparent proxy" page, turn it on, choose what it takes over, and click "Save & apply" at the bottom.
+2. A banner with a countdown (5 minutes by default) appears at the top. Once the NAS still reaches the internet, click "Keep settings". If you don't, the transparent proxy turns itself off and removes all of its rules when the countdown ends, so a mistake can't lock you out.
+3. For LAN devices (side router): give the NAS a fixed IP, turn on "Side router (LAN devices)", then set the device's **gateway and DNS both to the NAS address** (IPv4 only). Try one device first, then change your router's DHCP settings to point the whole LAN at the NAS.
+
+With "Other containers" on, ports that other containers on the NAS publish (reverse proxy, media server and so on) may stop working from the internet; check them after turning it on, and turn it off if they break. On NAS without nftables, such as Synology, the iptables backend is used and the "Transparent proxy" page says "Firewall: iptables (legacy)"; it is used the same way, see [Firewall backends](#firewall-backends) for the differences.
+
+### 4. More features
+
+- **MeowNest**: after signing in with an admin account (or one MeowNest is enabled for), you can join the mesh and share the NAS's LAN, so you can reach the NAS and your home devices from anywhere, see [MeowNest](/docs/en/meownest#fnos-nas).
+- **Mixin**: ports, DNS, TUN and other core settings applied on top of any subscription.
+- **Extras**: tools outside the proxy configuration, such as po0 / GGY allowlisting and the AkileCDN whitelist.
+
+### 5. Updating
+
+When a new version is out, the "Settings" page says so, with links to the release notes and the offline image. The Docker edition can't replace its own image: replace the image and recreate the container as described under [Upgrading](#upgrading). Settings, subscriptions, the panel sign-in and the MeowNest device identity are kept.
 
 The web UI has no password by default; if port 7899 of the NAS is reachable from the internet, set one under "Settings". If you forget it: stop the container, set `"password"` under `"web"` in `settings.json` in the data folder to an empty string, and start it again.
 
