@@ -108,7 +108,8 @@ const STRINGS = {
       windows: "Windows 10 及以上 · x64",
       linux: "Ubuntu 22.04 / Debian 12 及以上 · x64 / arm64",
       fnos: "飞牛 fnOS（带 Docker）· x86_64 / arm64 · 应用中心「手动安装」",
-      docker: "Docker + Compose · x86_64 / arm64 · 导入离线镜像或从 ghcr.io 拉取",
+      docker:
+        "Docker + Compose · x86_64 / arm64 · 导入离线镜像或从 ghcr.io 拉取",
       "android-rust": "Android 9 及以上 · arm64",
       "windows-rust": "Windows 10 及以上 · x64",
       "linux-rust": "Ubuntu 22.04 / Debian 12 及以上 · x64 / arm64",
@@ -174,7 +175,8 @@ const STRINGS = {
       windows: "Windows 10 or later · x64",
       linux: "Ubuntu 22.04 / Debian 12 or later · x64 / arm64",
       fnos: "fnOS with Docker · x86_64 / arm64 · App Center “Manual install”",
-      docker: "Docker + Compose · x86_64 / arm64 · import the offline image or pull from ghcr.io",
+      docker:
+        "Docker + Compose · x86_64 / arm64 · import the offline image or pull from ghcr.io",
       "android-rust": "Android 9 or later · arm64",
       "windows-rust": "Windows 10 or later · x64",
       "linux-rust": "Ubuntu 22.04 / Debian 12 or later · x64 / arm64",
@@ -491,7 +493,10 @@ export function ClientDownload({
                         <p className="text-xs text-muted-foreground">
                           {t.docker.pull}
                         </p>
-                        <CopyCommand text={`docker pull ${p.image}`} lang={lang} />
+                        <CopyCommand
+                          text={`docker pull ${p.image}`}
+                          lang={lang}
+                        />
                       </>
                     )}
                   </>
