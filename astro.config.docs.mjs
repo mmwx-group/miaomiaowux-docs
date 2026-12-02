@@ -156,6 +156,7 @@ export default defineConfig({
             "routing-scenarios",
             "forward",
             "reverse-tunnel",
+            "lite-landing",
             "meownest",
             "meownest-servers",
             "system-settings",
