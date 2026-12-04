@@ -47,6 +47,7 @@ from="<中转的隧道地址>",restrict,port-forwarding ssh-ed25519 AAAA… meow
 
 ## 前提
 
+- 主控 v0.6.4-beta.17 以上;落地机上的 `meow-probe` 1.3.9-beta.9 以上(安装命令装的就是新版)
 - 落地机:Linux(amd64 / arm64),有 systemd,root 权限;装有 OpenSSH 服务端 7.2 以上(没有的话安装脚本会装一个),`AllowTcpForwarding` 没被关掉、`sshd` 监听在所有地址上
 - 中转服务器:内嵌 Xray 模式,Agent 1.3.5 以上(要支持 SSH 出站),在线
 - 中转的隧道 UDP 端口(默认 51820 起)要在防火墙 / 安全组里放行,和普通反向隧道一样
@@ -85,6 +86,7 @@ from="<中转的隧道地址>",restrict,port-forwarding ssh-ed25519 AAAA… meow
 | 添加时提示 sshd 不能用 | 按提示检查落地机的 `sshd_config`:`AllowTcpForwarding` 不能是 `no`,`AllowUsers` 要放行 `meow-relay-*`,`ListenAddress` 不能只绑一个公网地址 |
 | 落地状态一直是「握手中」 | 中转的隧道 UDP 端口没放行,或落地机连不上中转的地址。和反向隧道的排查方法一样 |
 | TCP 通、UDP 不通 | 落地列表里看「UDP 转发」是否就绪;隧道刚建时会在几秒内自动重试绑定 |
+| 落地状态显示「没有有效的许可证租约,落地已暂停」 | 精简落地占许可证服务器名额:确认主控的许可证有效、这台服务器排在名额以内。租约恢复后落地自动重新开放,不用重新添加 |
 | 落地机重装了系统 | 重新执行安装命令即可。`meow-probe` 连上后会上报新的 sshd 主机公钥,主控自动更新中转上的 SSH 出站 |
 
 ## 限制

@@ -47,6 +47,7 @@ from="<relay tunnel address>",restrict,port-forwarding ssh-ed25519 AAAA… meow-
 
 ## Prerequisites
 
+- Master v0.6.4-beta.17+; `meow-probe` 1.3.9-beta.9+ on the landing (the install command installs the latest)
 - Landing: Linux (amd64 / arm64) with systemd and root; OpenSSH server 7.2+ (the installer installs one if missing), `AllowTcpForwarding` not disabled, `sshd` listening on all addresses
 - Relay: embedded Xray mode, Agent 1.3.5+ (for the SSH outbound), online
 - The relay's tunnel UDP port (from 51820 by default) must be open in its firewall / security group, as for any reverse tunnel
@@ -85,6 +86,7 @@ In node management, the "designated outbound" menu of a node on the relay has a 
 | "sshd unusable" when adding | Check the landing's `sshd_config`: `AllowTcpForwarding` must not be `no`, `AllowUsers` must allow `meow-relay-*`, `ListenAddress` must not be a single public address |
 | Landing stuck at "handshaking" | The relay's tunnel UDP port is blocked, or the landing cannot reach the relay — same as reverse tunnel troubleshooting |
 | TCP works, UDP does not | Check "UDP relay" readiness in the landing list; right after the tunnel comes up it retries binding within seconds |
+| Landing reports "no valid license lease, landing paused" | A lite landing takes a license server slot: make sure the master's license is valid and this server is within the slot count. Landing reopens automatically once the lease is back, no need to re-add it |
 | Landing OS reinstalled | Run the install command again. When `meow-probe` reconnects it reports the new sshd host key and the relay's SSH outbound is updated automatically |
 
 ## Limits
