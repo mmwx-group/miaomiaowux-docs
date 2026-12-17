@@ -130,10 +130,11 @@ const STRINGS = {
       string
     >,
     ios: {
-      badge: "TestFlight 公测",
+      badge: "已上线",
       requirement: "iOS 17 及以上 · iPhone / iPad",
-      text: "iOS 版通过 TestFlight 公测分发：先在 App Store 装好 TestFlight，再在 iPhone / iPad 上打开公测链接，点「接受」后安装。",
-      button: "加入公测",
+      text: "iOS 版已在 App Store 上线。想提前试用新版本，可以加入 TestFlight 公测。",
+      button: "App Store 下载",
+      beta: "加入 TestFlight 公测",
     },
     openwrt: {
       requirement: "OpenWrt 24.10 及以上 · firewall4",
@@ -198,10 +199,11 @@ const STRINGS = {
       amd64: "x64",
     } as Record<string, string>,
     ios: {
-      badge: "TestFlight public beta",
+      badge: "Released",
       requirement: "iOS 17 or later · iPhone / iPad",
-      text: "The iOS build is distributed through a TestFlight public beta. Install TestFlight from the App Store, then open the public link on your iPhone or iPad, tap “Accept” and install.",
-      button: "Join the beta",
+      text: "The iOS app is available on the App Store. To try new versions early, join the TestFlight public beta.",
+      button: "Download on the App Store",
+      beta: "Join the TestFlight beta",
     },
     openwrt: {
       requirement: "OpenWrt 24.10 or later · firewall4",
@@ -220,6 +222,7 @@ const STRINGS = {
   },
 } as const;
 
+const APP_STORE_URL = "https://apps.apple.com/app/meowx/id6839475949";
 const TESTFLIGHT_URL = "https://testflight.apple.com/join/1dt3c2vU";
 const OPENWRT_REPO_URL = "https://github.com/mmwx-group/meowx-openwrt";
 // 有源码仓库的平台在卡片底部给源码链接（同 OpenWrt 卡）
@@ -528,7 +531,7 @@ export function ClientDownload({
             loaded={manifest !== null}
           />
         )}
-        {/* iOS：TestFlight 公测，不走 latest.json */}
+        {/* iOS：App Store 上架 + TestFlight 公测，不走 latest.json */}
         {!rust && (
           <Card className="gap-3 py-4">
             <CardContent className="flex flex-col gap-3 px-4">
@@ -543,10 +546,16 @@ export function ClientDownload({
                 {t.ios.requirement}
               </p>
               <p className="text-sm">{t.ios.text}</p>
+              <Button asChild>
+                <a href={APP_STORE_URL} target="_blank" rel="noreferrer">
+                  <ExternalLink className="size-4" />
+                  <span>{t.ios.button}</span>
+                </a>
+              </Button>
               <Button asChild variant="outline">
                 <a href={TESTFLIGHT_URL} target="_blank" rel="noreferrer">
                   <ExternalLink className="size-4" />
-                  <span>{t.ios.button}</span>
+                  <span>{t.ios.beta}</span>
                 </a>
               </Button>
             </CardContent>
