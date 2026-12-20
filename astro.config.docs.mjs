@@ -73,6 +73,7 @@ export default defineConfig({
             "client-login",
             "client-settings",
             "client-api",
+            "app-privacy",
           ],
         },
         {
