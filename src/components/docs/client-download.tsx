@@ -235,6 +235,7 @@ const TESTFLIGHT_URL = "https://testflight.apple.com/join/1dt3c2vU";
 const OPENWRT_REPO_URL = "https://github.com/mmwx-group/meowx-openwrt";
 // 有源码仓库的平台在卡片底部给源码链接（同 OpenWrt 卡）
 const SOURCE_URL: Partial<Record<Platform, string>> = {
+  "android-tv": "https://github.com/mmwx-group/meowX-tv",
   fnos: "https://github.com/mmwx-group/meowx-fnos",
   docker: "https://github.com/mmwx-group/meowx-fnos",
 };

@@ -152,3 +152,7 @@ The system proxy is still set. Open MeowX TV once or restart the TV to clear the
 ### Updating says the signatures don't match
 
 The installed copy wasn't downloaded from here. Uninstall it and install again; profiles have to be imported again.
+
+## Source code
+
+The Android TV edition is open source under GPL-3.0: the app is in [meowX-tv](https://github.com/mmwx-group/meowX-tv) and the core in [meowX-rust-core](https://github.com/mmwx-group/meowX-rust-core).

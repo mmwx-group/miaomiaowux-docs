@@ -150,3 +150,7 @@ MeowX 安卓电视版（装好后叫「MeowX TV」）用在**安卓 6 及以上�
 ### 更新时提示签名不一致
 
 电视上装的不是从这里下载的版本。先卸载，再重新安装，配置文件要重新导入。
+
+## 源码
+
+安卓电视版以 GPL-3.0 开源：App 在 [meowX-tv](https://github.com/mmwx-group/meowX-tv)，内核在 [meowX-rust-core](https://github.com/mmwx-group/meowX-rust-core)。
