@@ -16,6 +16,7 @@ import {
   Router,
   Smartphone,
   Terminal,
+  Tv,
   AlertTriangle,
   LoaderCircle,
 } from "lucide-react";
@@ -23,6 +24,7 @@ import {
 // ClientDownload — 「客户端下载」页的下载卡片。版本与链接不写死在文档里，而是读 R2 桶根目录的
 // latest.json（由 MeowX 仓库 scripts/publish-r2.sh 在发版时上传），发版不用改文档、不用重新部署。
 // Android / Windows / Linux 的条目由 meowC 仓库的 CI（scripts/publish_cdn.py）写；
+// 安卓电视版（android-tv）的条目由 meowX-tv 仓库的 scripts/publish_cdn.py 写；
 // OpenWrt 版的条目由 meowx-openwrt 仓库的发布工作流写（没有安装包列表，给的是软件源与一键安装命令）；
 // 飞牛 NAS 版（fnos）的条目由 meowx-fnos 仓库的发布工作流写（x86_64 / arm64 两个 fpk）；
 // 群晖 / 威联通 / 绿联等 NAS 的 Docker 版（docker）也由它写：x86_64 / arm64 两个离线镜像 tar + image（ghcr.io 的镜像名）。
@@ -34,6 +36,7 @@ const MANIFEST_URL = "https://dl.miaomiaowux.com/meowx/latest.json";
 type Platform =
   | "macos"
   | "android"
+  | "android-tv"
   | "windows"
   | "linux"
   | "fnos"
@@ -94,6 +97,7 @@ const STRINGS = {
     platform: {
       macos: "macOS",
       android: "Android",
+      "android-tv": "安卓电视",
       windows: "Windows",
       linux: "Linux",
       fnos: "飞牛 NAS",
@@ -105,6 +109,7 @@ const STRINGS = {
     requirement: {
       macos: "macOS 14 及以上 · Apple Silicon",
       android: "Android 8.0 及以上 · arm64",
+      "android-tv": "Android 6.0 及以上的电视 / 盒子 · 32 位与 64 位 ARM",
       windows: "Windows 10 及以上 · x64",
       linux: "Ubuntu 22.04 / Debian 12 及以上 · x64 / arm64",
       fnos: "飞牛 fnOS（带 Docker）· x86_64 / arm64 · 应用中心「手动安装」",
@@ -162,6 +167,7 @@ const STRINGS = {
     platform: {
       macos: "macOS",
       android: "Android",
+      "android-tv": "Android TV",
       windows: "Windows",
       linux: "Linux",
       fnos: "fnOS NAS",
@@ -173,6 +179,8 @@ const STRINGS = {
     requirement: {
       macos: "macOS 14 or later · Apple Silicon",
       android: "Android 8.0 or later · arm64",
+      "android-tv":
+        "TVs and boxes with Android 6.0 or later · 32-bit and 64-bit ARM",
       windows: "Windows 10 or later · x64",
       linux: "Ubuntu 22.04 / Debian 12 or later · x64 / arm64",
       fnos: "fnOS with Docker · x86_64 / arm64 · App Center “Manual install”",
@@ -233,11 +241,16 @@ const SOURCE_URL: Partial<Record<Platform, string>> = {
 // 有单独教程页的平台：卡片里给入口
 const GUIDE_URL: Partial<Record<Platform, Record<"zh" | "en", string>>> = {
   docker: { zh: "/docs/client-nas-docker", en: "/docs/en/client-nas-docker" },
+  "android-tv": {
+    zh: "/docs/client-android-tv",
+    en: "/docs/en/client-android-tv",
+  },
 };
 
 const PLATFORMS: { id: Platform; Icon: typeof Laptop }[] = [
   { id: "macos", Icon: Laptop },
   { id: "android", Icon: Smartphone },
+  { id: "android-tv", Icon: Tv },
   { id: "windows", Icon: Monitor },
   { id: "linux", Icon: Terminal },
   { id: "fnos", Icon: HardDrive },
@@ -457,7 +470,8 @@ export function ClientDownload({
                             f.kind === "zip" ||
                             f.kind === "portable" ||
                             f.kind === "appimage" ||
-                            f.arch === "universal"
+                            // 只有一个包时它就是主按钮（安卓电视版）
+                            (f.arch === "universal" && p.files.length > 1)
                               ? "outline"
                               : "default"
                           }

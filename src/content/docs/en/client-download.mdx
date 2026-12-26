@@ -1,6 +1,6 @@
 ---
 title: "Client Downloads"
-description: "Download and install MeowX, the officially recommended client, for macOS, Android, Windows, Linux, OpenWrt, fnOS NAS and other NAS with Docker, plus the Rust core build for Android, Windows and Linux"
+description: "Download and install MeowX, the officially recommended client, for macOS, Android, Android TV, Windows, Linux, OpenWrt, fnOS NAS and other NAS with Docker, plus the Rust core build for Android, Windows and Linux"
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 3
@@ -42,6 +42,11 @@ All platforms share the same design: Home (connection and usage), Nodes (proxy g
   <TabItem label="Android">
     ![MeowX Home and Nodes pages on Android](../../../assets/screenshots/client-android.webp)
   </TabItem>
+  <TabItem label="Android TV">
+    ![MeowX Home page on Android TV](../../../assets/screenshots/client-android-tv-home.webp)
+
+    ![MeowX Nodes page on Android TV](../../../assets/screenshots/client-android-tv-nodes.webp)
+  </TabItem>
   <TabItem label="Windows">
     ![MeowX Home page on Windows](../../../assets/screenshots/client-windows-home.webp)
 
@@ -54,7 +59,7 @@ All platforms share the same design: Home (connection and usage), Nodes (proxy g
   </TabItem>
 </Tabs>
 
-The Linux edition uses the same desktop interface as Windows. The OpenWrt edition is a web interface on the router (LuCI “Services → MeowX”) rather than the app design above; subscriptions, the panel account, and the po0 / GGY allowlisting and [AkileCDN whitelist](/docs/en/client-settings#akilecdn-whitelist) on its “Extras” page work the same way as in the apps.
+The Linux edition uses the same desktop interface as Windows. The Android TV edition has its own interface made for the remote. The OpenWrt edition is a web interface on the router (LuCI “Services → MeowX”) rather than the app design above; subscriptions, the panel account, and the po0 / GGY allowlisting and [AkileCDN whitelist](/docs/en/client-settings#akilecdn-whitelist) on its “Extras” page work the same way as in the apps.
 
 ## Installation
 
@@ -70,6 +75,16 @@ The Linux edition uses the same desktop interface as Windows. The OpenWrt editio
 1. Download and install the APK (Android may ask you to allow installs from unknown sources).
 2. The first connection shows a VPN permission prompt; confirm it.
 3. The `mips` network stack is used by default; it can be changed under Me → Advanced.
+
+### Android TV
+
+For TVs and boxes with Android 6 or later; one package covers 32-bit and 64-bit. The phone app is not made for a remote, so install this one on a TV.
+
+1. Download `MeowX-TV-<version>.apk`, copy it to a USB drive and open it in the TV's file manager (allow unknown sources if asked). If the TV has network debugging on, `adb install` from a computer works too.
+2. Open it and scan the QR code on the TV with MeowX on an iPhone / iPad to send your sign-in and subscription. On Android phones, choose “Web import” on the TV and paste the subscription address in the phone's browser.
+3. Press “Connect” and confirm the VPN permission.
+
+For TVs without a VPN window, the local proxy, per-app proxy and FAQ, see [Android TV](/docs/en/client-android-tv).
 
 ### Windows
 
@@ -147,6 +162,7 @@ The same program as the fnOS edition, running as a Docker container: the image i
 
 - **Sign in from the web panel** (macOS / Windows): open "Account menu → QR login" in the panel and click "Sign in to client"; MeowX opens and signs in automatically.
 - **Scan with your phone** (Android / iOS): show the QR code under "Account menu → QR login" on a desktop browser and scan it with MeowX.
+- **Scan the TV** (Android TV): the other way round, scan the QR code on the TV with MeowX on an iPhone / iPad to send the phone's sign-in and subscription to the TV, see [Android TV](/docs/en/client-android-tv#sign-in-and-import-subscriptions).
 - **Account sign-in** (Linux, also available in the other clients): on the "Me" page click "Account login" and enter the panel address, username and password (plus the verification code if two-step verification is on). The Linux edition does not yet support "Sign in to client" from the web panel.
 - **Copy the login link** (OpenWrt / fnOS NAS / NAS Docker edition): routers and NAS boxes can't scan QR codes, so click "Copy login link" under "Account menu → QR login" in the panel and paste it into the "Panel Account" card on the OpenWrt "App Config" page or the fnOS "Subscriptions" page. The link works once, within 5 minutes. On fnOS, if no subscription is in use yet and the account has exactly one, it is imported and switched to automatically.
 - **Subscription link**: tap “Import subscription” on the Me page and paste a subscription URL or a MiaoMiaoWu X short link; `clash://install-config` deep links are supported too.

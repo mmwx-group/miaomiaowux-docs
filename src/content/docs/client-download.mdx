@@ -1,6 +1,6 @@
 ---
 title: "客户端下载"
-description: "官方推荐客户端 MeowX（macOS / Android / Windows / Linux / OpenWrt / 飞牛 NAS / NAS Docker 版，以及 Android / Windows / Linux 的 Rust 内核版）下载与安装说明"
+description: "官方推荐客户端 MeowX（macOS / Android / 安卓电视 / Windows / Linux / OpenWrt / 飞牛 NAS / NAS Docker 版，以及 Android / Windows / Linux 的 Rust 内核版）下载与安装说明"
 tableOfContents:
   minHeadingLevel: 2
   maxHeadingLevel: 3
@@ -42,6 +42,11 @@ Android、Windows、Linux 另有一个 **Rust 内核版**：代理内核换成 M
   <TabItem label="Android">
     ![MeowX Android 首页与节点页截图](../../assets/screenshots/client-android.webp)
   </TabItem>
+  <TabItem label="安卓电视">
+    ![MeowX 安卓电视版首页截图](../../assets/screenshots/client-android-tv-home.webp)
+
+    ![MeowX 安卓电视版节点页截图](../../assets/screenshots/client-android-tv-nodes.webp)
+  </TabItem>
   <TabItem label="Windows">
     ![MeowX Windows 首页截图](../../assets/screenshots/client-windows-home.webp)
 
@@ -54,7 +59,7 @@ Android、Windows、Linux 另有一个 **Rust 内核版**：代理内核换成 M
   </TabItem>
 </Tabs>
 
-Linux 版与 Windows 版是同一套桌面界面。OpenWrt 版是路由器上的网页界面（LuCI「服务 → MeowX」），不是上面那套 App 界面：订阅、主控账户，以及「辅助功能」页里的 po0 / GGY 加白与 [AkileCDN 白名单](/docs/client-settings#akilecdn-白名单)，用法与客户端一致。
+Linux 版与 Windows 版是同一套桌面界面。安卓电视版的界面按遥控器重新做过。OpenWrt 版是路由器上的网页界面（LuCI「服务 → MeowX」），不是上面那套 App 界面：订阅、主控账户，以及「辅助功能」页里的 po0 / GGY 加白与 [AkileCDN 白名单](/docs/client-settings#akilecdn-白名单)，用法与客户端一致。
 
 ## 安装说明
 
@@ -70,6 +75,16 @@ Linux 版与 Windows 版是同一套桌面界面。OpenWrt 版是路由器上的
 1. 下载 APK 直接安装（系统可能提示允许安装未知来源应用）。
 2. 首次连接会弹出 VPN 授权，确认即可。
 3. 默认使用 `mips` 网络栈；在「我的 → 高级」里可以切换。
+
+### 安卓电视
+
+用在安卓 6 及以上的电视和盒子上，32 位和 64 位是同一个安装包。手机版没有适配遥控器，电视上请装这一个。
+
+1. 下载 `MeowX-TV-<版本>.apk`，拷到 U 盘插到电视上，用电视的文件管理打开安装（提示未知来源时先允许）；开了网络调试的电视也可以用电脑 `adb install`。
+2. 打开后用 iPhone / iPad 上的 MeowX 扫电视上的二维码，把登录和订阅发过去；安卓手机选「网页导入」，用手机浏览器粘贴订阅地址。
+3. 按「连接」，确认 VPN 授权。
+
+电视没有 VPN 授权窗口怎么办、本机代理、分应用代理与常见问题，见 [安卓电视版](/docs/client-android-tv)。
 
 ### Windows
 
@@ -147,6 +162,7 @@ OpenWrt 版基于开源项目 [OpenWrt-nikki](https://github.com/nikkinikki-org/
 
 - **网页端登录客户端**（macOS / Windows）：在面板网页「个人菜单 → 扫码登录手机」里点「登录客户端」，MeowX 会自动打开并完成登录。
 - **手机扫码**（Android / iOS）：在桌面端「个人菜单 → 扫码登录手机」出示二维码，用 MeowX 扫一扫即可。
+- **电视上扫码**（安卓电视）：反过来用 iPhone / iPad 上的 MeowX 扫电视上的二维码，把手机上的登录和订阅发到电视，见 [安卓电视版](/docs/client-android-tv#登录与导入订阅)。
 - **账号登录**（Linux，其它客户端也可用）：在「我的」页点「账号登录」，填主控地址、用户名和密码（开了二步验证再填验证码）。Linux 版暂不支持网页端的「登录客户端」唤起。
 - **复制登录链接**（OpenWrt / 飞牛 NAS / NAS Docker 版）：路由器和 NAS 上没法扫码，在面板网页「个人菜单 → 扫码登录手机」里点「复制登录链接」，粘贴到 OpenWrt 版「插件配置」页或飞牛版「订阅」页的「主控账户」卡里登录；链接只能用一次、5 分钟内有效。飞牛版登录时如果还没有在用的订阅、账号下又恰好只有一份，会自动导入并切过去。
 - **订阅链接**：在「我的」页点「导入订阅」，粘贴订阅 URL 或妙妙屋X 短链；也支持 `clash://install-config` 深链。
