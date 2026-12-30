@@ -155,4 +155,4 @@ The installed copy wasn't downloaded from here. Uninstall it and install again; 
 
 ## Source code
 
-The Android TV edition is open source under GPL-3.0: the app is in [meowX-tv](https://github.com/mmwx-group/meowX-tv) and the core in [meowX-rust-core](https://github.com/mmwx-group/meowX-rust-core).
+The Android TV edition is open source under GPL-3.0: the app is in [meowX-tv](https://github.com/mmwx-group/meowX-tv) and the core in [meowX-core-rs](https://github.com/mmwx-group/meowX-core-rs).

@@ -153,4 +153,4 @@ MeowX 安卓电视版（装好后叫「MeowX TV」）用在**安卓 6 及以上�
 
 ## 源码
 
-安卓电视版以 GPL-3.0 开源：App 在 [meowX-tv](https://github.com/mmwx-group/meowX-tv)，内核在 [meowX-rust-core](https://github.com/mmwx-group/meowX-rust-core)。
+安卓电视版以 GPL-3.0 开源：App 在 [meowX-tv](https://github.com/mmwx-group/meowX-tv)，内核在 [meowX-core-rs](https://github.com/mmwx-group/meowX-core-rs)。
